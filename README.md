@@ -34,6 +34,13 @@ Aan het einde van het huidige jaar bereid je de omgeving als volgt voor op de ni
 3. Maak het bestand `datasources/ingeleverde_games.csv` weer helemaal leeg (laat alleen de kolomkoppen `titel,leerling,link` staan).
 4. Zodra je nieuwe games uploadt in de CSV, zal het script deze automatisch toewijzen aan de map van het *nieuwste* schooljaar.
 
+## 4. Workshop groep 8 (`workshop.html`)
+Een losse kennismakingsles van 40 minuten: leerlingen repareren een halve pizzagame en maken er hun eigen versie van.
+
+- **Docentuitleg:** staat onderaan de pagina zelf (`workshop.html#docent`), met lesplan, uitwerkingen en hoe je een andere game gebruikt of publiceert.
+- **Aanpassen:** leerlinggame, startgame, stappen en mods staan in `workshop/config.js`.
+- **Bestanden:** de map `workshop/` bevat de startgame en uitwerkingen (`.mkcd`, te openen via de pagina) en de plaatjes.
+
 ## Lokaal Ontwikkelen en Testen
 Vanwege de (JSON/Assets) fetch-opdrachten voor de Kiosk is een lokale HTTP-server vereist, anders werpt de browser 'CORS' foutmeldingen op:
 

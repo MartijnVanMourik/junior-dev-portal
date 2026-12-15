@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop: Repareer de game | Arcade Studio</title>
+<link rel="icon" type="image/png" href="workshop/img/pizza-sprite.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{--paars:#7c3aed;--paars-licht:#f3eeff;--inkt:#0f172a;--grijs:#475569;--lijn:#e2e8f0;--bg:#f8fafc;--groen:#047857;--rood:#be123c;--oranje:#b45309}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:400 18px/1.6 'Inter',system-ui,sans-serif;background:var(--bg);color:var(--inkt)}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0 0 12px}
+a{color:var(--paars)}
+img{max-width:100%;height:auto;display:block}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+.pixel{font-family:'Press Start 2P',monospace}
+.sprite{image-rendering:pixelated}
+
+/* balk bovenin */
+.balk{position:sticky;top:0;z-index:5;background:var(--inkt);color:#fff;display:flex;align-items:center;gap:4px 18px;padding:10px 20px;font-size:15px;font-weight:600;flex-wrap:wrap}
+.balk a{color:#cbd5e1;text-decoration:none;padding:4px 0}
+.balk a:hover{color:#fff}
+.balk .rechts{margin-left:auto}
+
+.vak{max-width:860px;margin:0 auto;padding:0 20px}
+section.vak{padding-top:56px}
+.kop{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.kop .nr{flex:none;width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;display:grid;place-items:center;font-size:18px}
+h2{font-size:30px;font-weight:800;letter-spacing:-.02em}
+h3{font-size:20px;font-weight:800}
+
+/* opening */
+.held{background:var(--inkt);color:#fff;padding:56px 0 48px}
+.held .vak{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;align-items:center}
+.held h1{font-size:30px;line-height:1.5;margin-bottom:18px}
+.held p{color:#cbd5e1;font-size:19px}
+.held .scherm{border:10px solid #334155;border-radius:16px;overflow:hidden}
+
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border:0;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#c026d3);color:#fff;font-weight:800;font-size:18px;text-decoration:none;cursor:pointer}
+.knop:hover{filter:brightness(1.1)}
+.knop.licht{background:#fff;color:var(--paars);border:2px solid var(--paars);font-size:16px;min-height:44px;padding:8px 16px}
+.klein{font-size:15px;color:var(--grijs)}
+
+/* leerlinggame */
+.speler{position:relative;aspect-ratio:4/3;background:#000;border-radius:16px;overflow:hidden}
+.speler img,.speler iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.speler img{image-rendering:pixelated;opacity:.55}
+.speler button{position:absolute;inset:0;margin:auto;width:max-content;height:max-content}
+.onder{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;margin-top:12px}
+.onder p{margin:0}
+
+/* drie onderdelen */
+.drie{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.drie div{background:#fff;border:1px solid var(--lijn);border-radius:16px;padding:20px}
+.drie img{width:64px;margin-bottom:12px}
+.drie p{margin:6px 0 0;font-size:17px;color:var(--grijs)}
+
+ol.doe{margin:0 0 20px;padding-left:24px}
+ol.doe li{margin-bottom:8px;padding-left:4px}
+.blok{background:#fff;border:1px solid var(--lijn);border-radius:16px;padding:20px;margin-top:16px}
+.blok img{margin-top:12px}
+.blok p:last-child{margin-bottom:0}
+.vraag{background:var(--paars-licht);border-radius:12px;padding:16px 20px;font-weight:600;margin-top:20px}
+.soort{display:block;margin-bottom:4px}
+details.kijk{margin-top:16px}
+details.kijk summary{cursor:pointer;font-weight:600;color:var(--paars)}
+details.kijk img{margin-top:12px}
+
+.mods{display:grid;grid-template-columns:1fr;gap:16px}
+.mods .blok{margin:0}
+.mods .regel{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.ster{color:var(--oranje);white-space:nowrap;letter-spacing:2px}
+
+.melding{background:#fff1f2;color:var(--rood);border:1px solid #fecdd3;border-radius:12px;padding:16px 20px;margin:20px auto;max-width:820px;font-weight:600}
+
+/* docent */
+#docent{margin-top:72px;background:#eef2f7;border-top:1px solid var(--lijn);padding:32px 0 64px;font-size:16px}
+#docent>.vak>details>summary{cursor:pointer;font-size:22px;font-weight:800}
+#docent h3{margin:36px 0 10px}
+#docent li{margin-bottom:6px}
+#docent ul,#docent ol{margin:0 0 12px;padding-left:22px}
+.tabel{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--lijn)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--lijn)}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+code{background:#fff;border:1px solid var(--lijn);border-radius:6px;padding:1px 6px;font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--inkt);color:#e2e8f0;border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5;margin:10px 0}
+select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid #94a3b8;background:#fff;max-width:100%}
+.rij{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+
+/* naast elkaar: MakeCode staat rechts, deze pagina links */
+body.naast{width:30vw}
+#editor{position:fixed;top:0;right:0;width:70vw;height:100vh;border:0;border-left:4px solid var(--inkt);z-index:10;background:#fff}
+body.naast .held .vak,body.naast .drie{grid-template-columns:1fr}
+body.naast .held .scherm{display:none}
+body.naast .drie div{display:grid;grid-template-columns:52px 1fr;gap:0 16px}
+body.naast .drie img{width:52px;margin:0;grid-row:1/3}
+
+@media(max-width:760px){
+  .held .vak,.drie{grid-template-columns:1fr}
+  .held h1{font-size:22px}
+  h2{font-size:25px}
+  .balk{position:static}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* kaartjes: alleen zichtbaar bij printen */
+#kaartjes{display:none}
+@media print{
+  @page{size:A4;margin:8mm}
+  body{background:#fff;width:auto!important}
+  body.kaartjes>*:not(#kaartjes){display:none!important}
+  body.naast{width:auto}
+  #editor{display:none}
+  body.kaartjes{height:auto}
+  body.kaartjes #kaartjes{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .kaart{height:67mm;overflow:hidden;border:1px dashed #94a3b8;padding:4mm 5mm;font-size:9.5pt;line-height:1.3;break-inside:avoid;color:#000}
+  .kaart b.t{font-size:13pt;display:block}
+  .kaart .lijn{border-bottom:1px solid #000;height:9mm;display:flex;align-items:flex-end}
+  .kaart .v{margin-top:3mm}
+  .kaart .v{display:flex;gap:4mm;align-items:flex-start}
+  .kaart ol{margin:1mm 0 0;padding-left:5mm}
+  .kaart figure{margin:0;width:21mm;flex:none;text-align:center;font-size:7.5pt}
+  .kaart figure img{width:21mm}
+}
+</style>
+</head>
+<body>
+
+<nav class="balk" aria-label="Stappen">
+  <a href="#spelen">Spelen</a><a href="#openen">1 Openen</a><a href="#tekenen">2 Tekenen</a><a href="#repareren">3 Repareren</a><a href="#modden">4 Modden</a><a href="#delen">5 Delen</a>
+  <a class="rechts" href="#docent">Docent</a>
+</nav>
+
+<div id="fout" class="melding" role="alert" hidden></div>
+
+<header class="held"><div class="vak">
+  <div>
+    <h1 class="pixel" id="titel">Repareer de game</h1>
+    <p>Deze game is kapot. Je kunt lopen en er ligt een pizza, maar er gebeurt niets. Jij gaat hem repareren. Daarna maak je er je eigen game van.</p>
+    <p class="klein" style="color:#94a3b8;margin:0">Je hebt geen account nodig.</p>
+  </div>
+  <img class="scherm" src="workshop/img/voorbeeld.png" width="480" height="358" alt="Het spel als het gerepareerd is: een blauw poppetje, een pizza, een klok en een score">
+</div></header>
+
+<main>
+<section class="vak" id="spelen">
+  <h2 style="margin-bottom:16px">Eerst spelen: <span id="lg-titel"></span></h2>
+  <div class="speler" id="speler"></div>
+  <div class="onder">
+    <p class="klein">Gemaakt door <span id="lg-maker"></span>. Speel met de pijltjestoetsen en de spatiebalk.</p>
+    <button class="knop licht" id="groot" type="button">Volledig scherm</button>
+  </div>
+
+  <h3 style="margin:44px 0 8px">Wat heeft elke goede game?</h3>
+  <div class="drie">
+    <div><img class="sprite" src="workshop/img/pizza-sprite.png" width="64" height="64" alt=""><h3>Doel</h3><p>Wat moet je doen?</p></div>
+    <div><img class="sprite" src="workshop/img/spook-sprite.png" width="64" height="64" alt=""><h3>Gevaar</h3><p>Wat kan er misgaan?</p></div>
+    <div><img class="sprite" src="workshop/img/munt-sprite.png" width="64" height="64" alt=""><h3>Beloning</h3><p>Wat krijg je als het lukt?</p></div>
+  </div>
+  <p class="vraag">Wat zijn het doel, het gevaar en de beloning in de game die je net zag?</p>
+</section>
+
+<section class="vak" id="openen">
+  <div class="kop"><span class="nr pixel">1</span><h2>Open de kapotte game</h2></div>
+  <p>Klik op de knop. MakeCode opent naast deze uitleg. Klik in het spel en loop met de pijltjestoetsen naar de pizza.</p>
+  <p><button class="knop" id="start" type="button">Open de kapotte game</button></p>
+  <p class="klein">Opent er niets? <a id="start-tab" target="_blank" rel="noopener" href="#">Open de game in een nieuw tabblad</a>.</p>
+  <p class="vraag">Er gebeurt niets. Wat mist deze game: een doel, gevaar of een beloning?</p>
+</section>
+
+<section class="vak" id="tekenen">
+  <div class="kop"><span class="nr pixel">2</span><h2>Teken je eigen held</h2></div>
+  <ol class="doe">
+    <li>Zoek het rode blok met <b>held</b>.</li>
+    <li>Klik op het kleine plaatje in dat blok.</li>
+    <li>Teken je eigen held en sluit het tekenscherm.</li>
+  </ol>
+  <div class="blok"><img style="margin:0" src="workshop/img/held.png" alt="Het blok: stel held in op, maak soort sprite, met daarin het plaatje van de held"></div>
+  <p class="vraag">Je hebt 3 minuten. Een simpel poppetje is prima!</p>
+</section>
+
+<section class="vak" id="repareren">
+  <div class="kop"><span class="nr pixel">3</span><h2>Repareer de game</h2></div>
+  <p>Onderaan liggen drie grijze blokken los. Ze horen in het lege blauwe blok. Dat blauwe blok betekent: <b>als je held de pizza raakt, doe dan dit</b>.</p>
+  <div class="blok"><img style="margin:0" src="workshop/img/los.png" alt="Een leeg blauw overlap-blok met daaronder drie losse grijze blokken"></div>
+  <div id="reparaties"></div>
+  <details class="kijk"><summary>Klopt het? Bekijk hoe het eruit moet zien</summary><img id="eindplaatje" alt="De drie blokken zitten onder elkaar in het blauwe overlap-blok"></details>
+</section>
+
+<section class="vak" id="modden">
+  <div class="kop"><span class="nr pixel">4</span><h2>Maak er jouw game van</h2></div>
+  <p>Een game veranderen heet <b>modden</b>. Kies zelf wat je wilt doen. Meer sterren is moeilijker.</p>
+  <div class="mods" id="mods"></div>
+</section>
+
+<section class="vak" id="delen">
+  <div class="kop"><span class="nr pixel">5</span><h2>Laat spelen en neem mee</h2></div>
+  <h3 style="margin:8px 0">Wissel van plek en speel elkaars game</h3>
+  <p>Vertel de maker wat je leuk vindt en wat jij zou toevoegen.</p>
+  <h3 style="margin:28px 0 8px">Neem je game mee naar huis</h3>
+  <ol class="doe">
+    <li>Klik rechtsboven in MakeCode op het deel-icoon.</li>
+    <li>Geef je game een naam. Gebruik niet je achternaam.</li>
+    <li>Klik op <b>Project delen</b>.</li>
+    <li>Schrijf de link op je kaartje. Let op hoofdletters!</li>
+  </ol>
+  <p>Open je thuis die link, dan kun je een kopie maken en verder bouwen. Verander je iets? Deel je game dan opnieuw, want je krijgt een nieuwe link.</p>
+  <div class="blok"><h3>Missies voor thuis</h3><ol class="doe" id="missies" style="margin:10px 0 0"></ol></div>
+</section>
+</main>
+
+<aside id="docent"><div class="vak">
+<details id="docent-uitleg"><summary>Voor de docent</summary>
+
+  <h3>In het kort</h3>
+  <p><a href="index.html">Terug naar de portal</a></p>
+  <p>Een workshop van 40 minuten voor groep 8. De leerlingen krijgen een halve game en ontdekken zelf wat er mist. Het doel is enthousiast maken. Wie alleen stap 3 haalt, heeft een werkende game.</p>
+
+  <h3>Vooraf</h3>
+  <ul>
+    <li>Test deze pagina op een leerling-pc: opent stap 1 en werkt het geluid?</li>
+    <li>Zet de pagina alvast open op alle pc's. Reken op tweetallen: om de beurt muis en toetsenbord.</li>
+    <li>Print de kaartjes (8 per A4) en leg pennen klaar.</li>
+  </ul>
+  <div class="rij"><button class="knop licht" id="print" type="button">Print de kaartjes</button></div>
+
+  <h3>Lesplan</h3>
+  <div class="tabel"><table>
+    <thead><tr><th>Minuut</th><th>Wat</th><th>Jouw rol</th></tr></thead>
+    <tbody>
+    <tr><td>0–4</td><td>Leerlinggame op het bord</td><td>Laat iemand spelen. "Dit is gemaakt door een brugklasser."</td></tr>
+    <tr><td>4–9</td><td>Doel, gevaar en beloning. Daarna stap 1</td><td>Vraag wat er mist. Geef het antwoord nog niet.</td></tr>
+    <tr><td>9–13</td><td>Stap 2: held tekenen</td><td>Houd 3 minuten aan, anders blijven ze tekenen.</td></tr>
+    <tr><td>13–22</td><td>Stap 3: repareren</td><td>Doe het voor, blok voor blok. Laat na elk blok spelen. Na blok 1 schiet de score omhoog: vraag hoe dat komt.</td></tr>
+    <tr><td>22–31</td><td>Stap 4: modden</td><td>Loop rond. Laat ze zelf kiezen.</td></tr>
+    <tr><td>31–36</td><td>Stap 5: elkaars game spelen</td><td>Iedereen schuift één plek door.</td></tr>
+    <tr><td>36–40</td><td>Delen en kaartje invullen</td><td>Sluit af met wat je hier op school kunt leren.</td></tr>
+    </tbody></table></div>
+  <p style="margin-top:12px">Tijd tekort? Sla stap 2 over, die kan ook als mod. Loopt iemand vast bij stap 3? Open de gerepareerde versie hieronder.</p>
+
+  <h3>Uitwerkingen</h3>
+  <div class="rij" id="uitwerkingen"></div>
+
+  <h3>Als het misgaat</h3>
+  <ul>
+    <li><b>Een blok blijft grijs:</b> het zit niet vast, of er staan twee dezelfde overlap-blokken. Voor het spook moet <b>Food</b> dus <b>Enemy</b> worden.</li>
+    <li><b>De held loopt niet:</b> klik eerst in het spel.</li>
+    <li><b>Het spel stopt even bij elk geluid:</b> zet het geluidsblok op <b>in background</b>.</li>
+    <li><b>De pagina is ververst of gesloten:</b> open stap 1 opnieuw en klik in MakeCode bovenin op het huisje. Daar staat het vorige project nog, zolang je dezelfde pc en browser gebruikt.</li>
+  </ul>
+
+  <h3>Andere leerlinggame kiezen</h3>
+  <p>Probeer hier een game uit de kiosk. Hij verschijnt meteen bovenaan deze pagina, alleen op jouw scherm.</p>
+  <div class="rij"><select id="kies" aria-label="Kies een leerlinggame"><option value="">Kies een game…</option></select><a href="#spelen">Naar de speler</a></div>
+  <div id="kies-uit" hidden><p>Bevalt hij? Vervang dan dit stukje in <a class="cfg" target="_blank" rel="noopener">workshop/config.js</a>:</p><pre id="kies-code"></pre></div>
+
+  <h3>Startgame aanpassen en publiceren</h3>
+  <p>Dit hoeft alleen als je de startgame wilt veranderen. De huidige werkt zonder publiceren.</p>
+  <ol>
+    <li>Open hierboven <b>Startgame (kapot)</b>, of maak zelf een nieuwe game in MakeCode. Laat de blokken die leerlingen moeten plaatsen los liggen.</li>
+    <li>Klik rechtsboven op <b>Aanmelden</b>. Dan krijg je een vaste link die met een S begint, en die je later kunt bijwerken.</li>
+    <li>Klik op het deel-icoon, geef een naam op en klik op <b>Project delen</b>. Kopieer de link.</li>
+    <li>Open <a class="cfg" target="_blank" rel="noopener">workshop/config.js</a> op GitHub. Zet de link tussen de aanhalingstekens achter <code>startgame:</code> en klik op <b>Commit changes</b>.</li>
+    <li>Wacht een paar minuten en ververs deze pagina met Ctrl+F5. Test stap 1.</li>
+  </ol>
+  <p>Is het een heel andere game? Pas dan in hetzelfde bestand ook de <code>reparaties</code> en <code>mods</code> aan. Zelf plaatjes maken gaat met een schermafdruk: zet die in de map <code>workshop/img</code>. De tekst bij stap 2 en 3 en de opening staan in <code>workshop.html</code>.</p>
+  <p>Later iets wijzigen? Deel opnieuw terwijl je bent aangemeld en kies ervoor om de bestaande link bij te werken. Dan hoef je hier niets te veranderen.</p>
+
+  <h3>Volgend jaar opnieuw</h3>
+  <ul>
+    <li>Speel de workshop zelf één keer door. MakeCode verandert soms van uiterlijk of vertaling.</li>
+    <li>Kies een nieuwe leerlinggame van de laatste lichting.</li>
+    <li>Werkt de startknop niet meer? Publiceer de startgame dan zoals hierboven. Dat is de meest duurzame manier.</li>
+  </ul>
+</details>
+</div></aside>
+
+<div id="kaartjes" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fout = t => { $('fout').textContent = t; $('fout').hidden = false; };
+  const EDITOR = 'https://arcade.makecode.com/?lang=nl';
+  const CONFIG = 'https://github.com/MartijnVanMourik/junior-dev-portal/edit/main/workshop/config.js';
+
+  // Haalt de code uit een deellink, bijvoorbeeld S12888-65397-69069-62887 of _f7eLtEFvw0F2
+  const code = l => (String(l).trim().match(/(?:^|[\/#:=])(S?\d{5}-\d{5}-\d{5}-\d{5}|_[a-zA-Z0-9]{12})(?=$|[?#&\/])/) || [])[1];
+
+  // Maakt een MakeCode-link van een deellink of van een bestand in de map workshop
+  async function editorLink(bron) {
+    const id = code(bron);
+    if (id) return EDITOR + '#pub:' + id;
+    const r = await fetch(bron, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(bron);
+    let s = '';
+    for (const b of new Uint8Array(await r.arrayBuffer())) s += String.fromCharCode(b);
+    return EDITOR + '#project:' + btoa(s);
+  }
+
+  function toonGame(g) {
+    const id = code(g.link);
+    $('lg-titel').textContent = g.titel;
+    $('lg-maker').textContent = g.maker;
+    const v = $('speler');
+    v.innerHTML = '';
+    if (!id) return fout('De link van de leerlinggame in workshop/config.js klopt niet.');
+    const img = new Image();
+    img.alt = '';
+    img.onerror = () => img.remove();
+    img.src = 'https://makecode.com/api/' + id + '/thumb';
+    const knop = document.createElement('button');
+    knop.className = 'knop'; knop.type = 'button'; knop.textContent = 'Speel ' + g.titel;
+    knop.onclick = () => {
+      const f = document.createElement('iframe');
+      f.title = g.titel;
+      f.allow = 'autoplay; fullscreen; gamepad';
+      f.src = 'https://arcade.makecode.com/---run?id=' + id + '&fullscreen=1&hideSimButtons=1&nofooter=1';
+      f.onload = () => f.focus();
+      v.replaceChildren(f);
+    };
+    v.append(img, knop);
+  }
+
+  function bouw(W) {
+    $('titel').textContent = W.titel;
+    document.title = 'Workshop: ' + W.titel + ' | Arcade Studio';
+    toonGame(W.leerlinggame);
+
+    $('reparaties').innerHTML = W.reparaties.map((r, i) =>
+      `<div class="blok"><h3>Blok ${i + 1}. ${r.titel}</h3><p style="margin-top:8px">${r.tekst}</p>${r.plaatje ? `<img src="${r.plaatje}" alt="">` : ''}</div>`).join('');
+    $('eindplaatje').src = W.eindplaatje;
+    $('mods').innerHTML = W.mods.map(m =>
+      `<div class="blok"><div class="regel"><h3>${m.titel}</h3><span class="ster" role="img" aria-label="${m.sterren} van 3 sterren">${'★'.repeat(m.sterren)}${'☆'.repeat(3 - m.sterren)}</span></div><p>${m.tekst}</p>${m.plaatjes.map(p => `<img src="${p}" alt="">`).join('')}</div>`).join('');
+    const missies = W.thuismissies.map(t => `<li>${t}</li>`).join('');
+    $('missies').innerHTML = missies;
+
+    $('kaartjes').innerHTML = Array(8).fill(`<div class="kaart"><b class="t">Ik heb een game gemaakt!</b>
+      <div class="lijn">Mijn game:</div><div class="lijn">arcade.makecode.com/</div>
+      <div class="v"><div style="flex:1"><b>Verder bouwen</b><ol>${missies}</ol></div><figure><img src="workshop/img/qr.svg" alt="">Uitleg en ideeën</figure></div></div>`).join('');
+
+    // Startknop: MakeCode opent rechts in deze pagina (op smalle schermen in een nieuw tabblad)
+    editorLink(W.startgame).then(url => {
+      $('start-tab').href = url;
+      $('start').onclick = () => {
+        if (innerWidth < 1200) return window.open(url, '_blank');
+        if ($('editor')) return $('editor').focus();   // al open: niet opnieuw beginnen
+        const f = document.createElement('iframe');
+        f.id = 'editor'; f.title = 'MakeCode Arcade';
+        f.allow = 'autoplay; fullscreen; gamepad; clipboard-write';
+        f.src = url.replace('?', '?editorlayout=ide&');   // anders opent MakeCode alleen-lezen
+        document.body.append(f);
+        document.body.classList.add('naast');
+        $('start').textContent = 'MakeCode staat open';
+        $('openen').scrollIntoView();
+        addEventListener('beforeunload', e => e.preventDefault());   // waarschuw bij sluiten of verversen
+      };
+    }).catch(() => fout('De startgame kan niet geladen worden. Controleer "startgame" in workshop/config.js.'));
+
+    W.uitwerkingen.forEach(u => {
+      const a = document.createElement('a');
+      a.className = 'knop licht'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.titel;
+      $('uitwerkingen').append(a);
+      editorLink(u.bestand).then(l => a.href = l).catch(() => a.remove());
+    });
+
+    // Docent: andere leerlinggame uitproberen
+    fetch('datasources/all/games.json', { cache: 'no-cache' }).then(r => r.json()).then(l => {
+      l.forEach((g, i) => $('kies').add(new Option(g.name, i)));
+      $('kies').onchange = e => {
+        const g = l[e.target.value];
+        $('kies-uit').hidden = !g;
+        if (!g) return toonGame(W.leerlinggame);
+        const n = { link: 'https://arcade.makecode.com/' + g.shareId, titel: g.name, maker: W.leerlinggame.maker };
+        toonGame(n);
+        $('kies-code').textContent = `leerlinggame: {\n    link: ${JSON.stringify(n.link)},\n    titel: ${JSON.stringify(n.titel)},\n    maker: ${JSON.stringify(n.maker)}\n  },`;
+      };
+    }).catch(() => $('kies').disabled = true);
+  }
+
+  document.querySelectorAll('a.cfg').forEach(a => a.href = CONFIG);
+  $('groot').onclick = () => {
+    const k = $('speler').querySelector('button');
+    if (k) k.click();
+    $('speler').requestFullscreen?.().then(() => $('speler').querySelector('iframe')?.focus()).catch(() => {});
+  };
+  $('print').onclick = () => { document.body.classList.add('kaartjes'); window.print(); };
+  addEventListener('afterprint', () => document.body.classList.remove('kaartjes'));
+  const docent = () => { if (location.hash === '#docent') $('docent-uitleg').open = true; };
+  addEventListener('hashchange', docent); docent();
+  document.querySelector('.balk .rechts').onclick = () => { $('docent-uitleg').open = true; };
+
+  // Instellingen laden (zonder oude versie uit het geheugen van de browser)
+  const s = document.createElement('script');
+  s.src = 'workshop/config.js?t=' + Date.now();
+  const mis = () => fout('Er zit een typefout in workshop/config.js. Controleer aanhalingstekens, komma\'s en haakjes, of zet de vorige versie terug via GitHub.');
+  s.onload = () => { if (!window.WORKSHOP) return mis(); try { bouw(window.WORKSHOP); } catch (e) { console.error(e); mis(); } };
+  s.onerror = mis;
+  document.head.append(s);
+})();
+</script>
+</body>
+</html>
