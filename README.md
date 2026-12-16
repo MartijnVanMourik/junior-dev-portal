@@ -22,7 +22,7 @@ De games van leerlingen worden volledig automatisch aan de Arcadekast toegevoegd
 
 ### Halverwege/Aan het einde van de cursus:
 1. Laat leerlingen hun game-titel, naam en MakeCode Share-link inleveren. 
-2. Je kunt hiervoor bijvoorbeeld deze **[Gedeelde Excel-lijst op SharePoint](https://trinitascollege-my.sharepoint.com/:x:/g/personal/m_vanmourik_trinitascollege_nl/IQBeWO164CdNSpKi7DTAPTDzAYAK2oH0uf5I2N3Ed6Z-QbE?e=ahEkN5)** gebruiken (zorg dat leerlingen bewerkrechten hebben).
+2. Maak hiervoor per groep een nieuwe Excel-lijst in OneDrive of SharePoint, met de kolommen `Titel`, `Leerling` en `Link`. Deel hem met bewerkrechten en zet de link **alleen in itslearning**. Zet hem niet in deze repository of op de portal, want die zijn openbaar. Trek de link in SharePoint weer in als de HFlike is afgelopen.
 3. Download de antwoorden uit Excel als **CSV (Kommagescheiden waarden)**. Zorg dat de kolommen `Titel`, `Leerling` en `Link` heten.
 4. Upload en overschrijf het bestand `datasources/ingeleverde_games.csv` in deze GitHub repository met de nieuwe data.
 5. GitHub Actions draait nu automatisch op de achtergrond. Het Python-script leest de CSV uit, genereert de afbeeldingen en plaatst alle data in `datasources/[huidig_jaar]/games.json`. De kast is direct geüpdatet!
